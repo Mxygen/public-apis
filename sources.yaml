@@ -1,0 +1,24 @@
+# Authoritative RAG knowledge sources
+web:
+  - url: https://python.langchain.com/docs/tutorials/rag/
+    tags: ["langchain", "tutorial", "rag"]
+  - url: https://docs.langchain.com/docs/use_cases/question_answering/
+    tags: ["langchain", "qa", "rag"]
+  - url: https://docs.llamaindex.ai/en/stable/examples/low_level/understanding/
+    tags: ["llamaindex", "guide", "rag"]
+  - url: https://haystack.deepset.ai/tutorials
+    tags: ["haystack", "tutorials", "rag"]
+  - url: https://www.pinecone.io/learn/retrieval-augmented-generation/
+    tags: ["pinecone", "best-practices", "rag"]
+  - url: https://weaviate.io/blog/what-is-retrieval-augmented-generation
+    tags: ["weaviate", "overview", "rag"]
+  - url: https://cookbook.openai.com/examples/retrieval_augmented_generation
+    tags: ["openai", "cookbook", "rag"]
+  - url: https://arxiv.org/abs/2005.11401  # Lewis et al., 2020 RAG paper
+    tags: ["paper", "rag", "foundation"]
+  - url: https://arxiv.org/abs/2312.10997  # Self-RAG
+    tags: ["paper", "self-rag"]
+  - url: https://arxiv.org/abs/2407.21059  # In-Context RAG
+    tags: ["paper", "in-context-rag"]
+  - url: https://github.com/FullStackRetrieval-com/RAG-best-practices
+    tags: ["practice", "engineering", "rag"]

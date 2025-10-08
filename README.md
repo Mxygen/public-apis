@@ -1,3 +1,86 @@
+## LangChain RAG 知识库框架（火山方舟/Ark 兼容）
+
+此项目提供一个基于 LangChain 的最小可用 RAG 框架，并预留火山方舟 Ark 的 OpenAI 兼容接口：通过 `OPENAI_API_KEY` 与 `OPENAI_BASE_URL` 环境变量进行配置。包含：数据抓取与清洗、文本分块、向量化与持久化（Chroma）、检索器、问答链、CLI 与 FastAPI 服务。
+
+### 1. 环境准备
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+编辑 `.env`：
+
+```
+OPENAI_API_KEY=你的Ark_API_Key
+OPENAI_BASE_URL=你的Ark_OpenAI兼容BaseURL
+OPENAI_CHAT_MODEL=gpt-4o-mini
+OPENAI_EMBED_MODEL=text-embedding-3-large
+CHROMA_DIR=./storage/chroma
+```
+
+> 提示：Ark 提供 OpenAI 兼容接口。只需将 `OPENAI_API_KEY` 与 `OPENAI_BASE_URL` 指向方舟网关，即可无缝接入。本项目未绑定具体模型 ID，可在 `.env` 覆盖。
+
+### 2. 数据源与构建向量库
+
+将欲抓取的网页链接维护在 `sources.yaml` 中。执行：
+
+```bash
+PYTHONPATH=src python -m rag.cli ingest --sources ./sources.yaml
+```
+
+该命令会：
+- 抓取网页并抽取正文
+- 使用 `RecursiveCharacterTextSplitter` 分块
+- 通过 OpenAI 兼容嵌入接口向量化
+- 存入本地 Chroma 向量库（默认为 `CHROMA_DIR`）
+
+### 3. 交互查询
+
+```bash
+PYTHONPATH=src python -m rag.cli ask --query "RAG 的关键设计要点是什么？"
+```
+
+或启动服务：
+
+```bash
+PYTHONPATH=src uvicorn rag.server:app --host 0.0.0.0 --port 8000
+# 访问：GET /ask?q=你的问题
+```
+
+### 4. 关键设计说明
+
+- 检索面：使用 Chroma 本地向量库，默认 `k=4`。可替换为云向量库（例如 Milvus、Weaviate、Pinecone）。
+- 嵌入面：使用 `langchain-openai` 的 `OpenAIEmbeddings`，透传 `OPENAI_API_KEY/OPENAI_BASE_URL` 到 Ark 的 OpenAI 兼容端点。
+- 生成面：使用 `ChatOpenAI` 作为 LLM，同样通过 Ark 兼容端点访问。
+- 提示词：提供中文 `stuff` 模式模板，明确约束回答仅依据上下文。
+- 可扩展性：`rag/` 下按模块划分，可替换加载器、分词器、嵌入与向量库实现。
+
+### 5. 目录结构
+
+```text
+.
+├── .env.example
+├── README.md
+├── requirements.txt
+├── sources.yaml
+└── src/
+    └── rag/
+        ├── __init__.py
+        ├── config.py
+        ├── embeddings.py
+        ├── ingest.py
+        ├── vectorstore.py
+        ├── rag_chain.py
+        ├── cli.py
+        └── server.py
+```
+
+### 6. 备注
+
+- 若 Ark 的嵌入或对话模型名称不同，请在 `.env` 中覆盖 `OPENAI_CHAT_MODEL` 与 `OPENAI_EMBED_MODEL`。
+- 生产部署请结合鉴权、限流、日志与指标监控；向量库建议使用持久化卷。
 # Try Public APIs for free
 The Public APIs repository is manually curated by community members like you and folks working at [APILayer](https://apilayer.com/?utm_source=Github&utm_medium=Referral&utm_campaign=Public-apis-repo). It includes an extensive list of public APIs from many domains that you can use for your own products. Consider it a treasure trove of APIs well-managed by the community over the years.
 
